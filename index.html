@@ -199,7 +199,42 @@
       text-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
     }
 
-    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 100px; }
+    main { max-width: 1160px; margin: 0 auto; padding: 22px 20px 100px; }
+
+    /* LIVE ROBOTICS, SOLDERING & LED ANIMATION STAGE (AT THE TOP) */
+    .lab-stage-wrap {
+      margin-top: 0;
+      margin-bottom: 24px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #06131f 0%, #030910 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.16), inset 0 0 24px rgba(52, 211, 153, 0.06);
+      overflow: hidden;
+    }
+    .lab-stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(8, 22, 34, 0.92);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.22);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--cyan);
+    }
+    .lab-stage-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      cursor: crosshair;
+    }
+    #labStageCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
     /* ESP32-S3 Board Shell */
     .board-shell {
@@ -475,40 +510,6 @@
       box-shadow: 0 0 24px rgba(245, 133, 41, 0.7);
     }
 
-    /* LIVE ROBOTICS, SOLDERING & LED ANIMATION STAGE */
-    .lab-stage-wrap {
-      margin-top: 26px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #06131f 0%, #030910 100%);
-      border: 1.5px solid rgba(52, 211, 153, 0.4);
-      box-shadow: 0 0 30px rgba(34, 211, 238, 0.14), inset 0 0 24px rgba(52, 211, 153, 0.06);
-      overflow: hidden;
-    }
-    .lab-stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 18px;
-      background: rgba(8, 22, 34, 0.9);
-      border-bottom: 1px solid rgba(34, 211, 238, 0.2);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      color: var(--cyan);
-    }
-    .lab-stage-canvas-box {
-      position: relative;
-      width: 100%;
-      height: 190px;
-      cursor: crosshair;
-    }
-    #labStageCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
     /* Section Headings */
     .sec-head {
       display: flex;
@@ -716,7 +717,6 @@
       <div class="nav-links">
         <a href="#lab-stage">Live Lab</a>
         <a href="#projects">Projects (6)</a>
-        <a href="#education">Education</a>
         <a href="#skills">Stack</a>
         <a href="https://instagram.com/dmon.2007" target="_blank" rel="noopener noreferrer">Instagram</a>
       </div>
@@ -724,6 +724,21 @@
   </header>
 
   <main>
+    <!-- LIVE SOLDERING, WALKING ROBOT, AUTONOMOUS CAR & LED LAB STAGE (FIRST ON TOP) -->
+    <section id="lab-stage" class="lab-stage-wrap">
+      <div class="lab-stage-header">
+        <span>⚡ LIVE HARDWARE SIMULATOR // SOLDERING • WALKING BOT • AUTO-CAR • RADAR</span>
+        <div class="led-strip">
+          <span class="led-item"><span class="led-dot led-tx"></span>SONAR</span>
+          <span class="led-item"><span class="led-dot led-rx"></span>SERVO</span>
+          <span class="led-item"><span class="led-dot led-pwr"></span>IRON 350°C</span>
+        </div>
+      </div>
+      <div class="lab-stage-canvas-box" title="Click inside to trigger sparks & interact with the robot!">
+        <canvas id="labStageCanvas"></canvas>
+      </div>
+    </section>
+
     <!-- ESP32-S3 INTERACTIVE BOARD -->
     <section class="board-shell">
       <div class="board-top-bar">
@@ -868,21 +883,6 @@
       </div>
     </section>
 
-    <!-- LIVE SOLDERING, WALKING ROBOT, AUTONOMOUS CAR & LED LAB STAGE -->
-    <section id="lab-stage" class="lab-stage-wrap reveal">
-      <div class="lab-stage-header">
-        <span>⚡ LIVE HARDWARE SIMULATOR // SOLDERING • WALKING BOT • AUTO-CAR • RADAR</span>
-        <div class="led-strip">
-          <span class="led-item"><span class="led-dot led-tx"></span>SONAR</span>
-          <span class="led-item"><span class="led-dot led-rx"></span>SERVO</span>
-          <span class="led-item"><span class="led-dot led-pwr"></span>IRON 350°C</span>
-        </div>
-      </div>
-      <div class="lab-stage-canvas-box" title="Click inside to trigger sparks & interact with the robot!">
-        <canvas id="labStageCanvas"></canvas>
-      </div>
-    </section>
-
     <div class="resistor-bar">
       <div class="resistor-body">
         <span class="band b-red"></span>
@@ -1001,48 +1001,6 @@
       </div>
     </div>
 
-    <!-- EDUCATION & TEAM SECTION -->
-    <section id="education">
-      <div class="sec-head">
-        <h2>Education &amp; Innovation</h2>
-        <span class="sec-hint">ECE Undergrad • Team Power of Positivity</span>
-      </div>
-      <div class="cards">
-        <div class="card reveal">
-          <div>
-            <div class="card-top">
-              <div class="card-icon">🎓</div>
-              <span class="card-status"><span class="led-dot led-rx"></span>2026 – 2030</span>
-            </div>
-            <h3>B.Tech in Electronics &amp; Communication (ECE)</h3>
-            <p>JIS College of Engineering, Kalyani • 1st Year Undergraduate building real-world embedded systems, smart security, and edge AI prototypes.</p>
-          </div>
-          <div class="chips"><span class="chip">WBJEE Qualified</span><span class="chip">ECE Lab</span><span class="chip">Hardware Builder</span></div>
-        </div>
-
-        <div class="card reveal">
-          <div>
-            <div class="card-top">
-              <div class="card-icon">🏆</div>
-              <span class="card-status"><span class="led-dot led-rgb"></span>JISTECH 2K27</span>
-            </div>
-            <h3>Team Power of Positivity</h3>
-            <p>Collaborating on M.S.L.S. 2.0 (Offline Voice &amp; Biometric Home Automation) and hackathons alongside fellow ECE innovators.</p>
-          </div>
-          <div class="chips"><span class="chip">M.S.L.S. 2.0</span><span class="chip">AirSwitch</span><span class="chip">Prototyping</span></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="resistor-bar">
-      <div class="resistor-body">
-        <span class="band b-red"></span>
-        <span class="band b-vio"></span>
-        <span class="band b-org"></span>
-        <span class="band b-gld"></span>
-      </div>
-    </div>
-
     <!-- SKILLS & TECH STACK -->
     <section id="skills">
       <div class="sec-head">
@@ -1082,9 +1040,9 @@
     const photoEl = document.getElementById('profilePhoto');
     const dmFallback = document.getElementById('dmFallback');
     const candidates = [
-      'profile.jpg?v=5',
-      'profile.jpg.jpeg?v=5',
-      'profile.jpeg?v=5',
+      'profile.jpg?v=6',
+      'profile.jpg.jpeg?v=6',
+      'profile.jpeg?v=6',
       'https://github.com/dmoncore.png'
     ];
     let candIdx = 0;
@@ -1249,7 +1207,6 @@
         p.x += p.vx;
         p.y += p.vy;
 
-        // Turn 90 deg at grid intersections occasionally
         if (Math.abs(p.x % 44) < 1.5 && Math.abs(p.y % 44) < 1.5 && Math.random() < 0.03) {
           if (p.vx !== 0) {
             p.vx = 0;
@@ -1381,8 +1338,6 @@
 
     const labState = {
       t: 0,
-      padIdx: 0,
-      ironPhase: 0,
       labSparks: [],
       labSmoke: [],
       robot: { x: 260, dir: 1, wave: 0 },
@@ -1450,7 +1405,6 @@
       const pcbX = 18;
       const pcbW = Math.min(165, lw * 0.26);
       const pcbY = groundY - 14;
-      // Mini green PCB board
       lCtx.fillStyle = '#064e3b';
       lCtx.strokeStyle = '#34d399';
       lCtx.lineWidth = 1.5;
@@ -1459,12 +1413,10 @@
 
       const pads = 4;
       const padStep = pcbW / (pads + 1);
-      // Cycle soldering iron across pads
       const cycle = (t * 0.7) % pads;
       const curPad = Math.floor(cycle);
-      const frac = cycle - curPad; // 0..1
+      const frac = cycle - curPad;
       const targetPadX = pcbX + padStep * (curPad + 1);
-      // Iron descends during 0.2..0.7
       let dip = 0;
       if (frac > 0.15 && frac < 0.72) {
         dip = Math.sin(((frac - 0.15) / 0.57) * Math.PI);
@@ -1472,7 +1424,6 @@
       const tipX = targetPadX;
       const tipY = pcbY - (1 - dip) * 42;
 
-      // Draw solder pads & molten domes
       for (let p = 0; p < pads; p++) {
         const px = pcbX + padStep * (p + 1);
         lCtx.fillStyle = '#fbbf24';
@@ -1483,26 +1434,21 @@
         }
       }
 
-      // Draw Soldering Iron angled from top-left
       lCtx.save();
       lCtx.translate(tipX, tipY);
       lCtx.rotate(-0.62);
-      // Hot glowing tip
       lCtx.fillStyle = dip > 0.85 ? '#fde047' : '#cbd5e1';
       lCtx.beginPath();
       lCtx.moveTo(0, 0); lCtx.lineTo(-5, -16); lCtx.lineTo(5, -16); lCtx.closePath();
       lCtx.fill();
-      // Metallic barrel
       lCtx.fillStyle = '#64748b';
       lCtx.fillRect(-4, -44, 8, 28);
-      // Blue-cyan handle
       lCtx.fillStyle = '#0284c7';
       lCtx.fillRect(-7, -84, 14, 40);
       lCtx.fillStyle = '#fbbf24';
       lCtx.fillRect(-7, -50, 14, 5);
       lCtx.restore();
 
-      // Solder spark & smoke when iron touches pad
       if (dip > 0.92) {
         lCtx.fillStyle = '#fef08a';
         lCtx.shadowBlur = 18;
@@ -1529,7 +1475,6 @@
         }
       }
 
-      // Station label
       lCtx.fillStyle = 'rgba(251, 191, 36, 0.85)';
       lCtx.font = '600 10px "JetBrains Mono", monospace';
       lCtx.fillText('SOLDER_BENCH', pcbX + 6, 20);
@@ -1543,21 +1488,17 @@
         const rob = labState.robot;
         const car = labState.car;
 
-        // Keep initialized within track
         if (rob.x < trackMin) rob.x = trackMin + 10;
         if (rob.x > trackMax - 30) rob.x = trackMax - 35;
         if (car.x < trackMin + 40) car.x = trackMax - 40;
         if (car.x > trackMax - 30) car.x = trackMax - 40;
 
-        // Move Walking Robot
         rob.x += rob.dir * 0.85;
         if (rob.x < trackMin + 16) rob.dir = 1;
         if (rob.x > trackMax - 95) rob.dir = -1;
         if (rob.wave > 0) rob.wave--;
 
-        // Move Autonomous Ultrasonic Car
         const distBetween = car.x - rob.x;
-        // Ultrasonic sensor detects robot ahead and reverses cleanly!
         if (Math.abs(distBetween) < 92) {
           car.alert = 18;
           car.dir = distBetween >= 0 ? 1 : -1;
@@ -1576,36 +1517,30 @@
 
         lCtx.save();
         lCtx.translate(rx, ry);
-        // Legs
         lCtx.strokeStyle = '#94a3b8';
         lCtx.lineWidth = 4;
         lCtx.lineCap = 'round';
         lCtx.beginPath(); lCtx.moveTo(-6, -16); lCtx.lineTo(-6 + legSwing, -2); lCtx.stroke();
         lCtx.beginPath(); lCtx.moveTo(6, -16); lCtx.lineTo(6 - legSwing, -2); lCtx.stroke();
-        // Feet
         lCtx.fillStyle = '#22d3ee';
         lCtx.fillRect(-10 + legSwing, -4, 9, 4);
         lCtx.fillRect(2 - legSwing, -4, 9, 4);
 
-        // Torso
         lCtx.fillStyle = '#0f172a';
         lCtx.strokeStyle = '#22d3ee';
         lCtx.lineWidth = 1.8;
         lCtx.beginPath(); lCtx.roundRect(-14, -44, 28, 28, 6); lCtx.fill(); lCtx.stroke();
-        // Blinking chest core LED
         lCtx.fillStyle = Math.sin(t * 6) > 0 ? '#34d399' : '#e879f9';
         lCtx.shadowBlur = 10; lCtx.shadowColor = lCtx.fillStyle;
         lCtx.beginPath(); lCtx.arc(0, -30, 4, 0, Math.PI * 2); lCtx.fill();
         lCtx.shadowBlur = 0;
 
-        // Swinging / Waving Arms
         const armAng = rob.wave > 0 ? -Math.sin(t * 14) * 14 - 16 : legSwing * 0.7;
         lCtx.strokeStyle = '#cbd5e1';
         lCtx.lineWidth = 3.5;
         lCtx.beginPath(); lCtx.moveTo(-14, -38); lCtx.lineTo(-22, -26 - legSwing * 0.5); lCtx.stroke();
         lCtx.beginPath(); lCtx.moveTo(14, -38); lCtx.lineTo(23, -26 + armAng); lCtx.stroke();
 
-        // Head + OLED Visor
         lCtx.fillStyle = '#1e293b';
         lCtx.strokeStyle = '#e879f9';
         lCtx.lineWidth = 1.8;
@@ -1613,7 +1548,6 @@
         lCtx.fillStyle = '#020617';
         lCtx.fillRect(-12, -64, 24, 13);
 
-        // Blinking OLED Eyes
         const eyeH = (Math.sin(t * 2.2) > 0.94) ? 1.5 : 6;
         const eyeOff = rob.dir * 2;
         lCtx.fillStyle = '#22d3ee';
@@ -1622,7 +1556,6 @@
         lCtx.fillRect(3 + eyeOff, -60, 5, eyeH);
         lCtx.shadowBlur = 0;
 
-        // Antenna + RF wave
         lCtx.strokeStyle = '#fbbf24';
         lCtx.lineWidth = 2;
         lCtx.beginPath(); lCtx.moveTo(0, -68); lCtx.lineTo(0, -79); lCtx.stroke();
@@ -1641,7 +1574,6 @@
         lCtx.translate(cx, cy);
         lCtx.scale(car.dir, 1);
 
-        // Sonar Waves emitting from front HC-SR04
         for (let w = 0; w < 3; w++) {
           const sr = ((t * 42 + w * 18) % 52) + 8;
           const alpha = 1 - sr / 60;
@@ -1654,31 +1586,25 @@
           lCtx.stroke();
         }
 
-        // Chassis body (Arduino Blue + Dark Tech Shell)
         lCtx.fillStyle = '#0369a1';
         lCtx.strokeStyle = '#38bdf8';
         lCtx.lineWidth = 1.6;
         lCtx.beginPath(); lCtx.roundRect(-34, -18, 68, 15, 4); lCtx.fill(); lCtx.stroke();
 
-        // Upper deck (Arduino UNO + L298N module)
         lCtx.fillStyle = '#0f172a';
         lCtx.fillRect(-24, -27, 42, 9);
-        // Red L298N heatsink
         lCtx.fillStyle = '#ef4444';
         lCtx.fillRect(-18, -32, 12, 5);
-        // HC-SR04 Ultrasonic Eyes on front
         lCtx.fillStyle = '#cbd5e1';
         lCtx.fillRect(24, -27, 8, 10);
         lCtx.fillStyle = '#22d3ee';
         lCtx.fillRect(30, -25, 3, 6);
 
-        // Headlight & Alert LED
         lCtx.fillStyle = car.alert > 0 ? '#fb7185' : '#fde047';
         lCtx.shadowBlur = 12; lCtx.shadowColor = lCtx.fillStyle;
         lCtx.beginPath(); lCtx.arc(32, -10, 3.5, 0, Math.PI * 2); lCtx.fill();
         lCtx.shadowBlur = 0;
 
-        // Spinning Yellow Robotics Wheels
         [-20, 20].forEach(wx => {
           lCtx.save();
           lCtx.translate(wx, 0);
@@ -1703,13 +1629,11 @@
 
         lCtx.save();
         lCtx.translate(radX, radY);
-        // Radar arcs
         lCtx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
         lCtx.lineWidth = 1;
         [radR, radR * 0.66, radR * 0.33].forEach(r => {
           lCtx.beginPath(); lCtx.arc(0, 0, r, Math.PI, 0); lCtx.stroke();
         });
-        // Sweep beam
         const sweepAng = Math.PI + (Math.sin(t * 1.6) * 0.5 + 0.5) * Math.PI;
         lCtx.strokeStyle = '#34d399';
         lCtx.lineWidth = 2.2;
@@ -1720,7 +1644,6 @@
         lCtx.stroke();
         lCtx.shadowBlur = 0;
 
-        // Target blip
         const bx = -24, by = -28;
         const blipGlow = Math.abs(Math.atan2(by, bx) - (sweepAng - Math.PI * 2)) < 0.35 ? 1 : 0.4;
         lCtx.fillStyle = `rgba(251, 113, 133, ${blipGlow})`;
