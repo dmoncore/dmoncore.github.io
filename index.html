@@ -9,15 +9,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --pcb-bg: #050d14;
-      --pcb-panel: #091722;
-      --pcb-border: rgba(34, 211, 238, 0.25);
+      --pcb-bg: #040b12;
+      --pcb-panel: #081520;
+      --pcb-border: rgba(34, 211, 238, 0.28);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #22d3ee;
       --magenta: #e879f9;
       --green: #34d399;
       --amber: #fbbf24;
+      --red: #fb7185;
+      --insta: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -25,17 +27,18 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at 20% 15%, #0b2233 0%, var(--pcb-bg) 55%, #03070c 100%);
+      background: radial-gradient(circle at 20% 10%, #0b2438 0%, var(--pcb-bg) 55%, #02060a 100%);
       color: var(--text);
       line-height: 1.6;
       overflow-x: hidden;
       min-height: 100vh;
     }
 
+    /* Animated PCB Grid & Background Circuit Canvas */
     .pcb-grid {
       position: fixed;
       inset: 0;
-      z-index: -2;
+      z-index: -3;
       pointer-events: none;
       background-image:
         linear-gradient(rgba(34, 211, 238, 0.055) 1px, transparent 1px),
@@ -43,36 +46,110 @@
       background-size: 44px 44px;
     }
 
+    #circuitCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
     #sparkCanvas {
       position: fixed;
       inset: 0;
-      z-index: 90;
+      z-index: 95;
       pointer-events: none;
     }
 
+    /* Hardware Blinking LEDs */
+    .led-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .led-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .led-pwr {
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444, 0 0 14px rgba(239, 68, 68, 0.7);
+      animation: pulseSteady 2.2s infinite ease-in-out;
+    }
+    .led-tx {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan), 0 0 14px var(--cyan);
+      animation: blinkFast 0.48s infinite steps(2, start);
+    }
+    .led-rx {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green), 0 0 14px var(--green);
+      animation: blinkData 1.15s infinite;
+    }
+    .led-rgb {
+      animation: rgbCycle 3s infinite linear;
+    }
+    @keyframes pulseSteady {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.9); }
+    }
+    @keyframes blinkFast {
+      0%, 40% { opacity: 1; }
+      41%, 100% { opacity: 0.15; }
+    }
+    @keyframes blinkData {
+      0%, 12%, 28%, 60%, 100% { opacity: 0.2; }
+      15%, 24%, 64%, 72% { opacity: 1; }
+    }
+    @keyframes rgbCycle {
+      0%   { background: #22d3ee; box-shadow: 0 0 10px #22d3ee; }
+      25%  { background: #34d399; box-shadow: 0 0 10px #34d399; }
+      50%  { background: #e879f9; box-shadow: 0 0 10px #e879f9; }
+      75%  { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+      100% { background: #22d3ee; box-shadow: 0 0 10px #22d3ee; }
+    }
+
+    /* Resistor Divider with Traveling Pulse */
     .resistor-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin: 44px 0 28px;
-      opacity: 0.9;
+      margin: 46px 0 30px;
+      position: relative;
     }
     .resistor-bar::before, .resistor-bar::after {
       content: "";
       flex: 1;
       height: 2px;
       background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+      background-size: 200% 100%;
+      animation: traceFlow 3.5s linear infinite;
+    }
+    @keyframes traceFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
     }
     .resistor-body {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      background: #1a2430;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+      background: #172330;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
     }
     .band { width: 6px; height: 12px; border-radius: 2px; }
     .b-red { background: #ef4444; }
@@ -80,45 +157,73 @@
     .b-org { background: #f97316; }
     .b-gld { background: #eab308; }
 
+    /* Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      backdrop-filter: blur(12px);
-      background: rgba(5, 13, 20, 0.82);
+      z-index: 60;
+      backdrop-filter: blur(14px);
+      background: rgba(4, 11, 18, 0.84);
       border-bottom: 1px solid var(--pcb-border);
     }
     .nav {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 13px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      flex-wrap: wrap;
     }
     .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
       color: var(--cyan);
       text-decoration: none;
       text-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
     }
-    .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
-    .nav-links a:hover { color: var(--green); }
+    .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+    .nav-links a:hover {
+      color: var(--green);
+      text-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+    }
 
-    main { max-width: 1140px; margin: 0 auto; padding: 28px 24px 96px; }
+    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 100px; }
 
+    /* ESP32-S3 Board Shell */
     .board-shell {
       position: relative;
       border-radius: 24px;
-      padding: 32px 24px;
-      background: linear-gradient(145deg, #071926 0%, #050f18 60%, #0a1426 100%);
-      border: 2px solid rgba(34, 211, 238, 0.4);
+      padding: 28px 22px;
+      background: linear-gradient(145deg, #071b29 0%, #050f18 58%, #0c1428 100%);
+      border: 2px solid rgba(34, 211, 238, 0.45);
       box-shadow:
-        0 0 35px rgba(34, 211, 238, 0.16),
-        inset 0 0 28px rgba(232, 121, 249, 0.08);
+        0 0 40px rgba(34, 211, 238, 0.16),
+        inset 0 0 32px rgba(232, 121, 249, 0.08);
+      overflow: hidden;
+    }
+    .board-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent 30%, rgba(34, 211, 238, 0.04) 50%, transparent 70%);
+      animation: sheenSweep 6s ease-in-out infinite;
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-100%); }
+      50%, 100% { transform: translateX(100%); }
     }
 
     .board-top-bar {
@@ -126,85 +231,140 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--green);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(34, 211, 238, 0.22);
     }
 
     .pinout-grid {
       display: grid;
-      grid-template-columns: 1fr 1.35fr 1fr;
+      grid-template-columns: 1fr 1.32fr 1fr;
       gap: 18px;
       align-items: center;
     }
 
     .pin-col { display: flex; flex-direction: column; gap: 12px; }
 
+    /* Clickable GPIO Pin Links */
     .gpio-pin {
       position: relative;
+      display: block;
+      text-decoration: none;
       text-align: left;
-      background: rgba(9, 23, 34, 0.92);
+      background: rgba(8, 22, 34, 0.94);
       border: 1px solid rgba(34, 211, 238, 0.35);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 14px;
       color: var(--text);
       cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
       font-family: 'JetBrains Mono', monospace;
     }
     .gpio-pin:hover, .gpio-pin.active {
-      transform: translateY(-2px) scale(1.01);
+      transform: translateY(-3px) scale(1.015);
       border-color: var(--amber);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35), 0 0 26px rgba(232, 121, 249, 0.22);
+      background: rgba(12, 30, 46, 0.98);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.3), 0 0 28px rgba(232, 121, 249, 0.2);
+    }
+    .pin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .pin-num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pin-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blinkData 1.8s infinite;
+    }
+    .gpio-pin.active .pin-led, .gpio-pin:hover .pin-led {
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      animation: blinkFast 0.45s infinite;
     }
     .pin-num {
-      display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--amber);
-      background: rgba(251, 191, 36, 0.12);
+      background: rgba(251, 191, 36, 0.13);
       padding: 2px 7px;
       border-radius: 6px;
-      margin-bottom: 4px;
+    }
+    .pin-reel-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--insta);
+      box-shadow: 0 0 10px rgba(221, 42, 123, 0.4);
+      letter-spacing: 0.03em;
     }
     .pin-name { display: block; font-size: 0.9rem; font-weight: 700; color: var(--cyan); }
-    .pin-sub { display: block; font-size: 0.74rem; color: var(--muted); font-family: 'Inter', sans-serif; }
+    .pin-sub { display: block; font-size: 0.74rem; color: var(--muted); font-family: 'Inter', sans-serif; margin-top: 2px; }
 
+    /* Center ESP32 Shield */
     .shield {
       position: relative;
       background: linear-gradient(160deg, #1e293b 0%, #0f172a 55%, #1e1b4b 100%);
       border: 2px solid #cbd5e1;
       border-radius: 18px;
-      padding: 28px 20px;
+      padding: 26px 20px;
       text-align: center;
       box-shadow:
-        0 0 32px rgba(34, 211, 238, 0.28),
-        0 0 60px rgba(232, 121, 249, 0.15);
-      animation: shieldBoot 1.1s ease-out both;
+        0 0 36px rgba(34, 211, 238, 0.28),
+        0 0 65px rgba(232, 121, 249, 0.16);
+      animation: shieldBoot 1s ease-out both;
     }
     @keyframes shieldBoot {
       from { opacity: 0; transform: scale(0.92); filter: blur(6px); }
       to { opacity: 1; transform: scale(1); filter: blur(0); }
     }
 
-    .antenna {
-      width: 68%;
-      height: 12px;
+    .antenna-wrap {
+      position: relative;
+      width: 70%;
       margin: 0 auto 14px;
+    }
+    .antenna {
+      width: 100%;
+      height: 12px;
       border-radius: 6px;
       background: repeating-linear-gradient(90deg, var(--amber) 0 8px, #1e293b 8px 14px);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+      animation: antennaPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes antennaPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 22px rgba(34, 211, 238, 0.8), 0 0 32px rgba(251, 191, 36, 0.5); }
     }
 
     .avatar-ring {
-      width: 112px;
-      height: 112px;
+      width: 118px;
+      height: 118px;
       margin: 0 auto 14px;
       border-radius: 50%;
-      padding: 3px;
-      background: linear-gradient(135deg, var(--cyan), var(--magenta), var(--green), var(--amber));
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.45);
+      padding: 3.5px;
+      background: conic-gradient(var(--cyan), var(--magenta), var(--amber), var(--green), var(--cyan));
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.45);
+      position: relative;
+      animation: ringGlow 4s ease-in-out infinite;
+    }
+    @keyframes ringGlow {
+      0%, 100% { box-shadow: 0 0 24px rgba(34, 211, 238, 0.5), 0 0 42px rgba(232, 121, 249, 0.2); }
+      50% { box-shadow: 0 0 32px rgba(232, 121, 249, 0.6), 0 0 50px rgba(52, 211, 153, 0.3); }
     }
     .avatar-inner {
       width: 100%;
@@ -232,7 +392,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 2px;
-      font-size: clamp(1.45rem, 2.7vw, 2.15rem);
+      font-size: clamp(1.4rem, 2.7vw, 2.1rem);
       font-weight: 800;
       letter-spacing: 0.04em;
       cursor: pointer;
@@ -246,7 +406,7 @@
     }
     .neon-char.space { width: 10px; }
     .neon-char:hover {
-      transform: translateY(-4px) scale(1.2);
+      transform: translateY(-4px) scale(1.22);
       color: var(--amber) !important;
       text-shadow: 0 0 14px var(--amber), 0 0 30px var(--magenta) !important;
     }
@@ -258,152 +418,380 @@
 
     .hero-role {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--amber);
       margin: 8px 0 10px;
     }
-    .hero-bio { font-size: 0.88rem; color: #cbd5e1; }
+    .hero-bio { font-size: 0.86rem; color: #cbd5e1; }
 
+    /* Inspector Bar with Direct Reel Launch Button */
     .inspector {
       margin-top: 22px;
-      background: rgba(5, 13, 20, 0.9);
-      border: 1px solid rgba(232, 121, 249, 0.4);
-      border-radius: 14px;
-      padding: 18px 20px;
+      background: rgba(4, 11, 18, 0.92);
+      border: 1px solid rgba(232, 121, 249, 0.42);
+      border-radius: 15px;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
     }
-    .inspector h3 { font-size: 1.05rem; color: var(--green); }
-    .inspector p { font-size: 0.9rem; color: var(--muted); max-width: 680px; }
+    .inspector-info { flex: 1; min-width: 240px; }
+    .inspector h3 { font-size: 1.05rem; color: var(--green); margin-bottom: 3px; }
+    .inspector p { font-size: 0.88rem; color: var(--muted); }
+    .inspector-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .inspector-badge {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      padding: 6px 12px;
-      border-radius: 8px;
+      font-size: 0.76rem;
+      padding: 7px 12px;
+      border-radius: 9px;
       background: rgba(34, 211, 238, 0.12);
       border: 1px solid var(--cyan);
       color: var(--cyan);
     }
+    .reel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 9px;
+      background: var(--insta);
+      box-shadow: 0 0 16px rgba(221, 42, 123, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .reel-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 24px rgba(245, 133, 41, 0.7);
+    }
 
+    /* LIVE ROBOTICS, SOLDERING & LED ANIMATION STAGE */
+    .lab-stage-wrap {
+      margin-top: 26px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #06131f 0%, #030910 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.4);
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.14), inset 0 0 24px rgba(52, 211, 153, 0.06);
+      overflow: hidden;
+    }
+    .lab-stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(8, 22, 34, 0.9);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--cyan);
+    }
+    .lab-stage-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      cursor: crosshair;
+    }
+    #labStageCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
     h2 {
       font-size: 1.65rem;
-      margin-bottom: 18px;
       color: var(--cyan);
-      text-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+      text-shadow: 0 0 16px rgba(34, 211, 238, 0.3);
     }
+    .sec-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--amber);
+    }
+
+    /* Project Cards Grid */
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
       gap: 18px;
     }
     .card {
-      background: var(--pcb-panel);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(160deg, rgba(10, 25, 38, 0.95), rgba(6, 16, 26, 0.98));
       border: 1px solid var(--pcb-border);
       border-radius: 16px;
       padding: 20px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      transform-style: preserve-3d;
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--magenta); }
-    .card h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--text); }
-    .card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(232, 121, 249, 0.14), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .card:hover {
+      border-color: var(--magenta);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(232, 121, 249, 0.25);
+    }
+    .card:hover::before { opacity: 1; }
+
+    .project-card { cursor: pointer; }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 7px; color: var(--text); }
+    .card p { font-size: 0.87rem; color: var(--muted); margin-bottom: 14px; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(34, 211, 238, 0.18);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      padding: 4px 8px;
+      font-size: 0.7rem;
+      padding: 3px 8px;
       border-radius: 6px;
       background: rgba(52, 211, 153, 0.1);
       border: 1px solid rgba(52, 211, 153, 0.35);
       color: var(--green);
     }
+    .watch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--insta);
+      box-shadow: 0 0 12px rgba(221, 42, 123, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .project-card:hover .watch-pill {
+      transform: translateX(2px) scale(1.05);
+      box-shadow: 0 0 18px rgba(245, 133, 41, 0.65);
+    }
 
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Floating Max OLED Widget with Eye Tracking */
     .max-oled {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
+      right: 18px;
+      bottom: 18px;
       z-index: 80;
-      width: 245px;
+      width: 242px;
       background: #03070c;
       border: 2px solid var(--cyan);
       border-radius: 14px;
       padding: 12px;
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.38);
       cursor: pointer;
       font-family: 'JetBrains Mono', monospace;
+      transition: transform 0.2s ease;
     }
+    .max-oled:hover { transform: translateY(-3px) scale(1.02); }
     .max-eyes {
       display: flex;
       justify-content: center;
       gap: 24px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     .eye {
-      width: 22px;
-      height: 26px;
-      border-radius: 7px;
+      width: 24px;
+      height: 28px;
+      border-radius: 8px;
       background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
       animation: blinkEye 3.6s infinite;
+      transition: transform 0.1s ease-out;
     }
     @keyframes blinkEye {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.1); }
+      0%, 92%, 100% { scale: 1 1; }
+      96% { scale: 1 0.08; }
     }
-    .max-msg { font-size: 0.72rem; color: var(--green); text-align: center; }
+    .max-msg { font-size: 0.71rem; color: var(--green); text-align: center; }
+
+    footer {
+      text-align: center;
+      padding: 26px 20px 44px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(34, 211, 238, 0.15);
+    }
 
     @media (max-width: 900px) {
       .pinout-grid { grid-template-columns: 1fr; }
       .max-oled { display: none; }
+      .lab-stage-canvas-box { height: 165px; }
     }
   </style>
 </head>
 <body>
   <div class="pcb-grid"></div>
+  <canvas id="circuitCanvas"></canvas>
   <canvas id="sparkCanvas"></canvas>
 
   <header>
     <div class="nav">
-      <a href="#" class="nav-brand">[ESP32-S3 // dmoncore]</a>
+      <a href="#" class="nav-brand">
+        <span class="led-dot led-rgb"></span>
+        <span>[ESP32-S3 // dmoncore]</span>
+      </a>
       <div class="nav-links">
-        <a href="#projects">Projects</a>
+        <a href="#lab-stage">Live Lab</a>
+        <a href="#projects">Projects (6)</a>
+        <a href="#education">Education</a>
         <a href="#skills">Stack</a>
-        <a href="https://github.com/dmoncore" target="_blank">GitHub</a>
-        <a href="https://instagram.com/dmon.2007" target="_blank">Instagram</a>
+        <a href="https://instagram.com/dmon.2007" target="_blank" rel="noopener noreferrer">Instagram</a>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- ESP32-S3 INTERACTIVE BOARD -->
     <section class="board-shell">
       <div class="board-top-bar">
-        <span>CHIP: ESP32-S3-WROOM-1 // RGB_LAB_ACTIVE</span>
+        <span>CHIP: ESP32-S3-WROOM-1 // LIVE_HARDWARE_LAB</span>
+        <div class="led-strip">
+          <span class="led-item"><span class="led-dot led-pwr"></span>PWR</span>
+          <span class="led-item"><span class="led-dot led-tx"></span>TX</span>
+          <span class="led-item"><span class="led-dot led-rx"></span>RX</span>
+          <span class="led-item"><span class="led-dot led-rgb"></span>NEOPIXEL</span>
+        </div>
         <span>JIS COLLEGE OF ENGINEERING • ECE</span>
       </div>
 
       <div class="pinout-grid">
         <div class="pin-col">
-          <button class="gpio-pin active" data-pin="GPIO 4" data-title="Xiaozhi AI / Max Assistant" data-desc="Interactive ESP32 voice AI prototype with animated OLED eyes and I2S audio pipeline." data-stack="ESP32 • I2S Mic • SH1106 OLED">
-            <span class="pin-num">GPIO 4</span>
+          <a class="gpio-pin active"
+             href="https://www.instagram.com/reel/DdjtwQnhQzP/?jplx=dWdvZzB3dmJmOHB0"
+             target="_blank" rel="noopener noreferrer"
+             data-pin="GPIO 4"
+             data-title="Xiaozhi AI / Max Assistant"
+             data-desc="Interactive ESP32 voice AI prototype with animated OLED eyes and I2S audio pipeline."
+             data-stack="ESP32 • I2S Mic • SH1106 OLED"
+             data-reel="https://www.instagram.com/reel/DdjtwQnhQzP/?jplx=dWdvZzB3dmJmOHB0">
+            <div class="pin-head">
+              <span class="pin-num-wrap"><span class="pin-led"></span><span class="pin-num">GPIO 4</span></span>
+              <span class="pin-reel-tag">▶ REEL</span>
+            </div>
             <span class="pin-name">Xiaozhi AI (Max)</span>
-            <span class="pin-sub">Edge AI Voice &amp; OLED</span>
-          </button>
-          <button class="gpio-pin" data-pin="GPIO 5" data-title="Multi-Mode Biometric Smart Lock" data-desc="R307 optical fingerprint, 4x4 keypad, Bluetooth unlock, 12V solenoid & I2S feedback." data-stack="Arduino UNO • ESP32 • R307">
-            <span class="pin-num">GPIO 5</span>
+            <span class="pin-sub">Edge AI Voice &amp; OLED Eyes</span>
+          </a>
+
+          <a class="gpio-pin"
+             href="https://www.instagram.com/reel/DhIJC_SCt3O/?avpt=MTA5MWJrdWZwNmgxZg=="
+             target="_blank" rel="noopener noreferrer"
+             data-pin="GPIO 5"
+             data-title="Multi-Mode Biometric Smart Lock"
+             data-desc="R307 optical fingerprint, 4x4 keypad, Bluetooth unlock, 12V solenoid & I2S voice alerts."
+             data-stack="Arduino UNO • ESP32 • R307"
+             data-reel="https://www.instagram.com/reel/DhIJC_SCt3O/?avpt=MTA5MWJrdWZwNmgxZg==">
+            <div class="pin-head">
+              <span class="pin-num-wrap"><span class="pin-led"></span><span class="pin-num">GPIO 5</span></span>
+              <span class="pin-reel-tag">▶ REEL</span>
+            </div>
             <span class="pin-name">Biometric Smart Lock</span>
             <span class="pin-sub">3-Mode Access Control</span>
-          </button>
-          <button class="gpio-pin" data-pin="GPIO 12" data-title="AirSwitch — Offline Voice Automation" data-desc="100% offline VC-02 voice-controlled relay switching for room lights and fan." data-stack="VC-02 • 4-Ch Relay • Zero Wi-Fi">
-            <span class="pin-num">GPIO 12</span>
-            <span class="pin-name">AirSwitch (VC-02)</span>
-            <span class="pin-sub">Offline Room Automation</span>
-          </button>
+          </a>
+
+          <a class="gpio-pin"
+             href="https://www.instagram.com/reel/DhTU3IdCaHn/?hvrq=MTVnODQ5ZnA0aHdlNg=="
+             target="_blank" rel="noopener noreferrer"
+             data-pin="GPIO 12"
+             data-title="AirSwitch — Wireless Home Automation"
+             data-desc="100% offline VC-02 voice-controlled relay switching for room lights and fan with zero Wi-Fi."
+             data-stack="VC-02 • 4-Ch Relay • Offline Voice"
+             data-reel="https://www.instagram.com/reel/DhTU3IdCaHn/?hvrq=MTVnODQ5ZnA0aHdlNg==">
+            <div class="pin-head">
+              <span class="pin-num-wrap"><span class="pin-led"></span><span class="pin-num">GPIO 12</span></span>
+              <span class="pin-reel-tag">▶ REEL</span>
+            </div>
+            <span class="pin-name">Wireless Home Automation</span>
+            <span class="pin-sub">Offline Voice Relay Control</span>
+          </a>
         </div>
 
         <div class="shield">
-          <div class="antenna"></div>
+          <div class="antenna-wrap">
+            <div class="antenna"></div>
+          </div>
           <div class="avatar-ring">
             <div class="avatar-inner">
               <span id="dmFallback">DM</span>
@@ -412,103 +800,291 @@
           </div>
           <h1 class="hero-name" id="heroName" aria-label="Dhruba Mondal"></h1>
           <div class="hero-role">ECE Specialist • Embedded &amp; Edge AI</div>
-          <p class="hero-bio">Click any GPIO pin around the ESP32-S3 shield to inspect hardware builds &amp; trigger solder sparks.</p>
+          <p class="hero-bio">Click any GPIO pin or project card to watch the live Instagram demo reel &amp; trigger solder sparks.</p>
         </div>
 
         <div class="pin-col">
-          <button class="gpio-pin" data-pin="GPIO 14" data-title="Wireless Air Mouse" data-desc="Mid-air motion and gesture-controlled wireless pointer for PC workflows." data-stack="Motion Sensor • Wireless HID">
-            <span class="pin-num">GPIO 14</span>
+          <a class="gpio-pin"
+             href="https://www.instagram.com/reel/DgVeFYuhYOW/?avpt=MTBscnppcDg1d2p3NQ=="
+             target="_blank" rel="noopener noreferrer"
+             data-pin="GPIO 14"
+             data-title="Wireless Air Mouse"
+             data-desc="Mid-air motion and gesture-controlled wireless pointer for hands-free PC workflows."
+             data-stack="Motion Sensor • Wireless HID"
+             data-reel="https://www.instagram.com/reel/DgVeFYuhYOW/?avpt=MTBscnppcDg1d2p3NQ==">
+            <div class="pin-head">
+              <span class="pin-num-wrap"><span class="pin-led"></span><span class="pin-num">GPIO 14</span></span>
+              <span class="pin-reel-tag">▶ REEL</span>
+            </div>
             <span class="pin-name">Wireless Air Mouse</span>
             <span class="pin-sub">Gesture HID Controller</span>
-          </button>
-          <button class="gpio-pin" data-pin="GPIO 18" data-title="Ultrasonic Radar System" data-desc="Sweeping servo + HC-SR04 distance scanner paired with live radar display." data-stack="Arduino UNO • HC-SR04 • Servo">
-            <span class="pin-num">GPIO 18</span>
+          </a>
+
+          <a class="gpio-pin"
+             href="https://www.instagram.com/reel/DdDQshNBzOV/?dmpr=dmt2anBtY2h4ZnBt"
+             target="_blank" rel="noopener noreferrer"
+             data-pin="GPIO 18"
+             data-title="Ultrasonic Radar System"
+             data-desc="Sweeping servo + HC-SR04 distance scanner paired with a live real-time radar display."
+             data-stack="Arduino UNO • HC-SR04 • Servo"
+             data-reel="https://www.instagram.com/reel/DdDQshNBzOV/?dmpr=dmt2anBtY2h4ZnBt">
+            <div class="pin-head">
+              <span class="pin-num-wrap"><span class="pin-led"></span><span class="pin-num">GPIO 18</span></span>
+              <span class="pin-reel-tag">▶ REEL</span>
+            </div>
             <span class="pin-name">Ultrasonic Radar</span>
             <span class="pin-sub">Real-Time Distance Scan</span>
-          </button>
-          <button class="gpio-pin" data-pin="GPIO 21" data-title="Arduino Bluetooth Robotic Car" data-desc="Multi-wheel robotic chassis driven by L298N H-bridge and wireless serial commands." data-stack="Arduino UNO • L298N • HC-05">
-            <span class="pin-num">GPIO 21</span>
+          </a>
+
+          <a class="gpio-pin"
+             href="https://www.instagram.com/reel/Dcq0hkzB1Tt/?evlk=MTNzZ2Jvc2FkZXg4dg=="
+             target="_blank" rel="noopener noreferrer"
+             data-pin="GPIO 21"
+             data-title="Arduino Robotic Car"
+             data-desc="Multi-wheel autonomous & wireless robotic chassis driven by L298N H-bridge motor driver."
+             data-stack="Arduino UNO • L298N • Sensors"
+             data-reel="https://www.instagram.com/reel/Dcq0hkzB1Tt/?evlk=MTNzZ2Jvc2FkZXg4dg==">
+            <div class="pin-head">
+              <span class="pin-num-wrap"><span class="pin-led"></span><span class="pin-num">GPIO 21</span></span>
+              <span class="pin-reel-tag">▶ REEL</span>
+            </div>
             <span class="pin-name">Arduino Robotic Car</span>
             <span class="pin-sub">Motor Driver &amp; Robotics</span>
-          </button>
+          </a>
         </div>
       </div>
 
       <div class="inspector" id="inspector">
-        <div>
+        <div class="inspector-info">
           <h3 id="inspTitle">Xiaozhi AI / Max Assistant</h3>
           <p id="inspDesc">Interactive ESP32 voice AI prototype with animated OLED eyes and I2S audio pipeline.</p>
         </div>
-        <div class="inspector-badge" id="inspBadge">GPIO 4 • ESP32 • I2S Mic • SH1106 OLED</div>
-      </div>
-    </section>
-
-    <div class="resistor-bar">
-      <div class="resistor-body">
-        <span class="band b-red"></span>
-        <span class="band b-vio"></span>
-        <span class="band b-org"></span>
-        <span class="band b-gld"></span>
-      </div>
-    </div>
-
-    <section id="projects">
-      <h2>Hardware Lab Builds</h2>
-      <div class="cards">
-        <article class="card">
-          <h3>Xiaozhi AI &amp; Max</h3>
-          <p>ESP32 conversational hardware assistant with OLED eye expressions.</p>
-          <div class="chips"><span class="chip">ESP32</span><span class="chip">I2S</span><span class="chip">OLED</span></div>
-        </article>
-        <article class="card">
-          <h3>Biometric Smart Lock</h3>
-          <p>Fingerprint, keypad &amp; Bluetooth door lock with solenoid control.</p>
-          <div class="chips"><span class="chip">R307</span><span class="chip">Arduino</span><span class="chip">12V Lock</span></div>
-        </article>
-        <article class="card">
-          <h3>AirSwitch &amp; Radar</h3>
-          <p>Offline VC-02 relay switching plus ultrasonic servo radar scanning.</p>
-          <div class="chips"><span class="chip">VC-02</span><span class="chip">Relay</span><span class="chip">HC-SR04</span></div>
-        </article>
-      </div>
-    </section>
-
-    <div class="resistor-bar">
-      <div class="resistor-body">
-        <span class="band b-gld"></span>
-        <span class="band b-org"></span>
-        <span class="band b-vio"></span>
-        <span class="band b-red"></span>
-      </div>
-    </div>
-
-    <section id="skills">
-      <h2>Microcontrollers &amp; Stack</h2>
-      <div class="cards">
-        <div class="card">
-          <h3>MCU &amp; Modules</h3>
-          <p>ESP32, ESP32-S3, Arduino UNO, AI-Thinker VC-02, L298N, R307, MAX98357A.</p>
+        <div class="inspector-actions">
+          <div class="inspector-badge" id="inspBadge">GPIO 4 • ESP32 • I2S Mic • SH1106 OLED</div>
+          <a id="inspReelBtn" class="reel-btn" href="https://www.instagram.com/reel/DdjtwQnhQzP/?jplx=dWdvZzB3dmJmOHB0" target="_blank" rel="noopener noreferrer">
+            <span>▶ Watch Reel</span>
+          </a>
         </div>
-        <div class="card">
-          <h3>Code &amp; Workflow</h3>
-          <p>C, C++, Embedded C, Arduino IDE, GitHub, breadboard debugging &amp; solder testing.</p>
+      </div>
+    </section>
+
+    <!-- LIVE SOLDERING, WALKING ROBOT, AUTONOMOUS CAR & LED LAB STAGE -->
+    <section id="lab-stage" class="lab-stage-wrap reveal">
+      <div class="lab-stage-header">
+        <span>⚡ LIVE HARDWARE SIMULATOR // SOLDERING • WALKING BOT • AUTO-CAR • RADAR</span>
+        <div class="led-strip">
+          <span class="led-item"><span class="led-dot led-tx"></span>SONAR</span>
+          <span class="led-item"><span class="led-dot led-rx"></span>SERVO</span>
+          <span class="led-item"><span class="led-dot led-pwr"></span>IRON 350°C</span>
+        </div>
+      </div>
+      <div class="lab-stage-canvas-box" title="Click inside to trigger sparks & interact with the robot!">
+        <canvas id="labStageCanvas"></canvas>
+      </div>
+    </section>
+
+    <div class="resistor-bar">
+      <div class="resistor-body">
+        <span class="band b-red"></span>
+        <span class="band b-vio"></span>
+        <span class="band b-org"></span>
+        <span class="band b-gld"></span>
+      </div>
+    </div>
+
+    <!-- ALL 6 CLICKABLE HARDWARE PROJECTS -->
+    <section id="projects">
+      <div class="sec-head">
+        <h2>Hardware Lab Builds</h2>
+        <span class="sec-hint">Tap any project to open live Instagram Reel ↗</span>
+      </div>
+
+      <div class="cards">
+        <a class="card project-card reveal" href="https://www.instagram.com/reel/DdjtwQnhQzP/?jplx=dWdvZzB3dmJmOHB0" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">🤖</div>
+              <span class="card-status"><span class="led-dot led-tx"></span>GPIO 4</span>
+            </div>
+            <h3>Xiaozhi AI &amp; Max</h3>
+            <p>ESP32 conversational voice AI hardware assistant with animated OLED eye expressions and I2S audio.</p>
+          </div>
+          <div class="card-footer">
+            <div class="chips"><span class="chip">ESP32</span><span class="chip">I2S</span><span class="chip">OLED</span></div>
+            <span class="watch-pill">▶ Watch Reel</span>
+          </div>
+        </a>
+
+        <a class="card project-card reveal" href="https://www.instagram.com/reel/DhIJC_SCt3O/?avpt=MTA5MWJrdWZwNmgxZg==" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">🔐</div>
+              <span class="card-status"><span class="led-dot led-rx"></span>GPIO 5</span>
+            </div>
+            <h3>Biometric Smart Lock</h3>
+            <p>Dual-controller R307 fingerprint, 4×4 keypad &amp; Bluetooth door lock with 12V solenoid and MP3 voice alerts.</p>
+          </div>
+          <div class="card-footer">
+            <div class="chips"><span class="chip">R307</span><span class="chip">Arduino</span><span class="chip">ESP32</span></div>
+            <span class="watch-pill">▶ Watch Reel</span>
+          </div>
+        </a>
+
+        <a class="card project-card reveal" href="https://www.instagram.com/reel/DhTU3IdCaHn/?hvrq=MTVnODQ5ZnA0aHdlNg==" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">⚡</div>
+              <span class="card-status"><span class="led-dot led-rgb"></span>GPIO 12</span>
+            </div>
+            <h3>Wireless Home Automation</h3>
+            <p>AirSwitch offline VC-02 voice-controlled room automation controlling AC lights and fan via 4-channel relay.</p>
+          </div>
+          <div class="card-footer">
+            <div class="chips"><span class="chip">VC-02</span><span class="chip">4-Ch Relay</span><span class="chip">Offline</span></div>
+            <span class="watch-pill">▶ Watch Reel</span>
+          </div>
+        </a>
+
+        <a class="card project-card reveal" href="https://www.instagram.com/reel/DgVeFYuhYOW/?avpt=MTBscnppcDg1d2p3NQ==" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">🖱️</div>
+              <span class="card-status"><span class="led-dot led-tx"></span>GPIO 14</span>
+            </div>
+            <h3>Wireless Air Mouse</h3>
+            <p>Mid-air hand gesture and motion-controlled wireless HID pointer built for smooth PC navigation.</p>
+          </div>
+          <div class="card-footer">
+            <div class="chips"><span class="chip">Gyro/IMU</span><span class="chip">Wireless</span><span class="chip">HID</span></div>
+            <span class="watch-pill">▶ Watch Reel</span>
+          </div>
+        </a>
+
+        <a class="card project-card reveal" href="https://www.instagram.com/reel/DdDQshNBzOV/?dmpr=dmt2anBtY2h4ZnBt" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">📡</div>
+              <span class="card-status"><span class="led-dot led-rx"></span>GPIO 18</span>
+            </div>
+            <h3>Ultrasonic Radar System</h3>
+            <p>180° sweeping servo scanner paired with HC-SR04 ultrasonic sensor for real-time obstacle mapping.</p>
+          </div>
+          <div class="card-footer">
+            <div class="chips"><span class="chip">HC-SR04</span><span class="chip">Servo</span><span class="chip">Radar UI</span></div>
+            <span class="watch-pill">▶ Watch Reel</span>
+          </div>
+        </a>
+
+        <a class="card project-card reveal" href="https://www.instagram.com/reel/Dcq0hkzB1Tt/?evlk=MTNzZ2Jvc2FkZXg4dg==" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">🚗</div>
+              <span class="card-status"><span class="led-dot led-pwr"></span>GPIO 21</span>
+            </div>
+            <h3>Arduino Robotic Car</h3>
+            <p>4-wheel motorized robotic chassis powered by L298N H-bridge driver with smart obstacle navigation.</p>
+          </div>
+          <div class="card-footer">
+            <div class="chips"><span class="chip">Arduino UNO</span><span class="chip">L298N</span><span class="chip">Robotics</span></div>
+            <span class="watch-pill">▶ Watch Reel</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <div class="resistor-bar">
+      <div class="resistor-body">
+        <span class="band b-gld"></span>
+        <span class="band b-org"></span>
+        <span class="band b-vio"></span>
+        <span class="band b-red"></span>
+      </div>
+    </div>
+
+    <!-- EDUCATION & TEAM SECTION -->
+    <section id="education">
+      <div class="sec-head">
+        <h2>Education &amp; Innovation</h2>
+        <span class="sec-hint">ECE Undergrad • Team Power of Positivity</span>
+      </div>
+      <div class="cards">
+        <div class="card reveal">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">🎓</div>
+              <span class="card-status"><span class="led-dot led-rx"></span>2026 – 2030</span>
+            </div>
+            <h3>B.Tech in Electronics &amp; Communication (ECE)</h3>
+            <p>JIS College of Engineering, Kalyani • 1st Year Undergraduate building real-world embedded systems, smart security, and edge AI prototypes.</p>
+          </div>
+          <div class="chips"><span class="chip">WBJEE Qualified</span><span class="chip">ECE Lab</span><span class="chip">Hardware Builder</span></div>
+        </div>
+
+        <div class="card reveal">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">🏆</div>
+              <span class="card-status"><span class="led-dot led-rgb"></span>JISTECH 2K27</span>
+            </div>
+            <h3>Team Power of Positivity</h3>
+            <p>Collaborating on M.S.L.S. 2.0 (Offline Voice &amp; Biometric Home Automation) and hackathons alongside fellow ECE innovators.</p>
+          </div>
+          <div class="chips"><span class="chip">M.S.L.S. 2.0</span><span class="chip">AirSwitch</span><span class="chip">Prototyping</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="resistor-bar">
+      <div class="resistor-body">
+        <span class="band b-red"></span>
+        <span class="band b-vio"></span>
+        <span class="band b-org"></span>
+        <span class="band b-gld"></span>
+      </div>
+    </div>
+
+    <!-- SKILLS & TECH STACK -->
+    <section id="skills">
+      <div class="sec-head">
+        <h2>Microcontrollers &amp; Stack</h2>
+        <span class="sec-hint">From Breadboard to Live Prototype</span>
+      </div>
+      <div class="cards">
+        <div class="card reveal">
+          <h3>MCU &amp; Hardware Modules</h3>
+          <p>ESP32, ESP32-S3, Arduino UNO, AI-Thinker VC-02, L298N, R307 Fingerprint, SH1106 OLED, MAX98357A I2S Amp, Relay Modules.</p>
+          <div class="chips"><span class="chip">ESP32-S3</span><span class="chip">Arduino UNO</span><span class="chip">VC-02</span><span class="chip">I2C / I2S</span></div>
+        </div>
+        <div class="card reveal">
+          <h3>Code &amp; Bench Workflow</h3>
+          <p>C, C++, Embedded C, Arduino IDE, Hardware Debugging, Multimeter Continuity Testing, Soldering &amp; Circuit Integration.</p>
+          <div class="chips"><span class="chip">Embedded C++</span><span class="chip">Arduino IDE</span><span class="chip">Soldering</span><span class="chip">GitHub</span></div>
         </div>
       </div>
     </section>
   </main>
 
+  <footer>
+    Built with ⚡ by <strong>Dhruba Mondal</strong> • ESP32-S3 ECE Hardware Lab
+  </footer>
+
+  <!-- FLOATING MAX OLED -->
   <div class="max-oled" id="maxOled" title="Click Max AI">
-    <div class="max-eyes"><span class="eye"></span><span class="eye"></span></div>
-    <div class="max-msg" id="maxMsg">MAX: Tap any GPIO pin!</div>
+    <div class="max-eyes">
+      <span class="eye" id="eyeL"></span>
+      <span class="eye" id="eyeR"></span>
+    </div>
+    <div class="max-msg" id="maxMsg">MAX: Tap any project to watch Reel!</div>
   </div>
 
   <script>
+    /* ===== 1. PROFILE PHOTO FALLBACK ===== */
     const photoEl = document.getElementById('profilePhoto');
     const dmFallback = document.getElementById('dmFallback');
     const candidates = [
-      'profile.jpg?v=4',
-      'profile.jpg.jpeg?v=4',
-      'profile.jpeg?v=4',
+      'profile.jpg?v=5',
+      'profile.jpg.jpeg?v=5',
+      'profile.jpeg?v=5',
       'https://github.com/dmoncore.png'
     ];
     let candIdx = 0;
@@ -527,6 +1103,7 @@
     photoEl.onerror = tryNextPhoto;
     tryNextPhoto();
 
+    /* ===== 2. NEON POPPING HERO NAME ===== */
     const heroName = document.getElementById('heroName');
     const palette = ['#22d3ee', '#34d399', '#e879f9', '#fbbf24'];
     function renderNeonName() {
@@ -543,7 +1120,7 @@
           const color = palette[idx % palette.length];
           span.style.color = color;
           span.style.textShadow = `0 0 12px ${color}, 0 0 26px ${palette[(idx + 1) % palette.length]}`;
-          span.style.animationDelay = `${idx * 0.09}s`;
+          span.style.animationDelay = `${idx * 0.08}s`;
         }
         heroName.appendChild(span);
       });
@@ -551,83 +1128,636 @@
     renderNeonName();
     heroName.addEventListener('click', (e) => {
       renderNeonName();
-      spawnSparks(e.clientX, e.clientY, 20);
+      spawnSparks(e.clientX, e.clientY, 24, true);
     });
 
+    /* ===== 3. GPIO PIN INSPECTOR + DIRECT REEL LINKS ===== */
     const pins = document.querySelectorAll('.gpio-pin');
     const inspTitle = document.getElementById('inspTitle');
     const inspDesc = document.getElementById('inspDesc');
     const inspBadge = document.getElementById('inspBadge');
+    const inspReelBtn = document.getElementById('inspReelBtn');
     const maxMsg = document.getElementById('maxMsg');
 
-    pins.forEach(btn => {
+    pins.forEach(pinEl => {
       const selectPin = () => {
         pins.forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        inspTitle.textContent = btn.dataset.title;
-        inspDesc.textContent = btn.dataset.desc;
-        inspBadge.textContent = `${btn.dataset.pin} • ${btn.dataset.stack}`;
-        maxMsg.textContent = `MAX: Inspecting ${btn.dataset.pin}`;
+        pinEl.classList.add('active');
+        inspTitle.textContent = pinEl.dataset.title;
+        inspDesc.textContent = pinEl.dataset.desc;
+        inspBadge.textContent = `${pinEl.dataset.pin} • ${pinEl.dataset.stack}`;
+        inspReelBtn.href = pinEl.dataset.reel;
+        maxMsg.textContent = `MAX: ${pinEl.dataset.pin} ready ▶ Reel`;
       };
-      btn.addEventListener('mouseenter', (e) => { selectPin(); spawnSparks(e.clientX, e.clientY, 12); });
-      btn.addEventListener('click', (e) => { selectPin(); spawnSparks(e.clientX, e.clientY, 22); });
+      pinEl.addEventListener('mouseenter', (e) => {
+        selectPin();
+        spawnSparks(e.clientX, e.clientY, 10, false);
+      });
+      pinEl.addEventListener('focus', selectPin);
+      pinEl.addEventListener('click', (e) => {
+        selectPin();
+        spawnSparks(e.clientX, e.clientY, 22, true);
+      });
     });
 
-    document.getElementById('maxOled').addEventListener('click', (e) => {
+    /* ===== 4. MAX OLED INTERACTION & EYE TRACKING ===== */
+    const eyeL = document.getElementById('eyeL');
+    const eyeR = document.getElementById('eyeR');
+    const maxOled = document.getElementById('maxOled');
+
+    document.addEventListener('mousemove', (e) => {
+      if (!maxOled || window.innerWidth <= 900) return;
+      const rect = maxOled.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + 28;
+      const dx = Math.max(-5, Math.min(5, (e.clientX - cx) / 70));
+      const dy = Math.max(-4, Math.min(4, (e.clientY - cy) / 70));
+      const t = `translate(${dx}px, ${dy}px)`;
+      eyeL.style.transform = t;
+      eyeR.style.transform = t;
+    });
+
+    maxOled.addEventListener('click', (e) => {
       const lines = [
         'MAX: 10kΩ pull-up verified!',
-        'MAX: Dhruba builds from scratch.',
+        'MAX: Soldering iron at 350°C!',
+        'MAX: Robot & Auto-Car online!',
         'MAX: Zero cloud, pure ECE.'
       ];
       maxMsg.textContent = lines[Math.floor(Math.random() * lines.length)];
-      spawnSparks(e.clientX, e.clientY, 16);
+      spawnSparks(e.clientX, e.clientY, 18, true);
     });
 
-    const canvas = document.getElementById('sparkCanvas');
-    const ctx = canvas.getContext('2d');
-    let sparks = [];
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    /* ===== 5. SCROLL REVEAL & 3D CARD TILT ===== */
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), idx * 60);
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      revealEls.forEach(el => io.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('visible'));
     }
-    window.addEventListener('resize', resize);
-    resize();
 
-    function spawnSparks(x, y, count = 14) {
+    if (window.matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.project-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(700px) rotateY(${x * 9}deg) rotateX(${-y * 9}deg) translateY(-5px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    /* ===== 6. BACKGROUND ANIMATED PCB CIRCUIT PULSES ===== */
+    const cCanvas = document.getElementById('circuitCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    let pulses = [];
+
+    function resizeBg() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+      pulses = [];
+      const count = Math.min(26, Math.floor(window.innerWidth / 55));
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 1.6 + Math.random() * 4.5;
-        sparks.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.2,
-          life: 1,
-          color: Math.random() > 0.35 ? '#fbbf24' : '#fb7185'
+        const horiz = Math.random() > 0.5;
+        pulses.push({
+          x: Math.floor(Math.random() * (cCanvas.width / 44)) * 44,
+          y: Math.floor(Math.random() * (cCanvas.height / 44)) * 44,
+          vx: horiz ? (Math.random() > 0.5 ? 1.4 : -1.4) : 0,
+          vy: horiz ? 0 : (Math.random() > 0.5 ? 1.4 : -1.4),
+          color: palette[i % palette.length],
+          len: 36 + Math.random() * 44
         });
       }
     }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
 
-    document.addEventListener('click', (e) => spawnSparks(e.clientX, e.clientY, 12));
+    function drawCircuitBg() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      for (const p of pulses) {
+        p.x += p.vx;
+        p.y += p.vy;
 
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Turn 90 deg at grid intersections occasionally
+        if (Math.abs(p.x % 44) < 1.5 && Math.abs(p.y % 44) < 1.5 && Math.random() < 0.03) {
+          if (p.vx !== 0) {
+            p.vx = 0;
+            p.vy = Math.random() > 0.5 ? 1.4 : -1.4;
+          } else {
+            p.vy = 0;
+            p.vx = Math.random() > 0.5 ? 1.4 : -1.4;
+          }
+        }
+
+        if (p.x < -60) p.x = cCanvas.width + 40;
+        if (p.x > cCanvas.width + 60) p.x = -40;
+        if (p.y < -60) p.y = cCanvas.height + 40;
+        if (p.y > cCanvas.height + 60) p.y = -40;
+
+        const grad = cCtx.createLinearGradient(p.x, p.y, p.x - p.vx * p.len, p.y - p.vy * p.len);
+        grad.addColorStop(0, p.color);
+        grad.addColorStop(1, 'transparent');
+        cCtx.strokeStyle = grad;
+        cCtx.lineWidth = 2;
+        cCtx.beginPath();
+        cCtx.moveTo(p.x, p.y);
+        cCtx.lineTo(p.x - p.vx * p.len, p.y - p.vy * p.len);
+        cCtx.stroke();
+
+        cCtx.fillStyle = p.color;
+        cCtx.beginPath();
+        cCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+      requestAnimationFrame(drawCircuitBg);
+    }
+    drawCircuitBg();
+
+    /* ===== 7. GLOBAL SOLDER SPARKS + FLUX SMOKE ===== */
+    const sCanvas = document.getElementById('sparkCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    let sparks = [];
+    let smokes = [];
+
+    function resizeSparks() {
+      sCanvas.width = window.innerWidth;
+      sCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSparks);
+    resizeSparks();
+
+    function spawnSparks(x, y, count = 14, withSmoke = false) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.8 + Math.random() * 5.2;
+        const colors = ['#fbbf24', '#fde047', '#fb7185', '#22d3ee'];
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          life: 1,
+          size: 1.6 + Math.random() * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      if (withSmoke) {
+        for (let j = 0; j < 4; j++) {
+          smokes.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y - 4,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: -0.7 - Math.random() * 0.6,
+            r: 4 + Math.random() * 4,
+            life: 0.45
+          });
+        }
+      }
+    }
+
+    document.addEventListener('click', (e) => spawnSparks(e.clientX, e.clientY, 14, true));
+
+    function sparkLoop() {
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+
+      smokes = smokes.filter(m => m.life > 0.02);
+      for (const m of smokes) {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.r += 0.25;
+        m.life *= 0.96;
+        sCtx.fillStyle = `rgba(203, 213, 225, ${m.life * 0.5})`;
+        sCtx.beginPath();
+        sCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+
       sparks = sparks.filter(s => s.life > 0.03);
       for (const s of sparks) {
         s.x += s.vx;
         s.y += s.vy;
-        s.vy += 0.14;
-        s.life *= 0.92;
-        ctx.globalAlpha = s.life;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 2.4, 0, Math.PI * 2);
-        ctx.fill();
+        s.vy += 0.16;
+        s.life *= 0.91;
+        sCtx.globalAlpha = s.life;
+        sCtx.fillStyle = s.color;
+        sCtx.shadowBlur = 8;
+        sCtx.shadowColor = s.color;
+        sCtx.beginPath();
+        sCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        sCtx.fill();
       }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
+      sCtx.shadowBlur = 0;
+      sCtx.globalAlpha = 1;
+      requestAnimationFrame(sparkLoop);
     }
-    loop();
+    sparkLoop();
+
+    /* ===== 8. LIVE ECE HARDWARE STAGE (SOLDERING + WALKING ROBOT + AUTO CAR + LEDS + RADAR) ===== */
+    const labCanvas = document.getElementById('labStageCanvas');
+    const lCtx = labCanvas.getContext('2d');
+    let lw = 0, lh = 0;
+
+    function resizeLab() {
+      const rect = labCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      lw = rect.width;
+      lh = rect.height;
+      labCanvas.width = lw * dpr;
+      labCanvas.height = lh * dpr;
+      lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeLab);
+    resizeLab();
+
+    const labState = {
+      t: 0,
+      padIdx: 0,
+      ironPhase: 0,
+      labSparks: [],
+      labSmoke: [],
+      robot: { x: 260, dir: 1, wave: 0 },
+      car: { x: 560, dir: -1, alert: 0, wheelRot: 0 }
+    };
+
+    labCanvas.addEventListener('click', (e) => {
+      const r = labCanvas.getBoundingClientRect();
+      const cx = e.clientX - r.left;
+      const cy = e.clientY - r.top;
+      labState.robot.wave = 40;
+      for (let i = 0; i < 16; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.5 + Math.random() * 3.5;
+        labState.labSparks.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, life: 1 });
+      }
+    });
+
+    function drawLabStage() {
+      labState.t += 0.03;
+      const t = labState.t;
+      const groundY = lh - 26;
+      lCtx.clearRect(0, 0, lw, lh);
+
+      // Background subtle PCB traces inside stage
+      lCtx.strokeStyle = 'rgba(34, 211, 238, 0.09)';
+      lCtx.lineWidth = 1;
+      for (let gx = 0; gx < lw; gx += 28) {
+        lCtx.beginPath(); lCtx.moveTo(gx, 0); lCtx.lineTo(gx, lh); lCtx.stroke();
+      }
+      for (let gy = 0; gy < lh; gy += 28) {
+        lCtx.beginPath(); lCtx.moveTo(0, gy); lCtx.lineTo(lw, gy); lCtx.stroke();
+      }
+
+      // Ground PCB Track Rail
+      lCtx.fillStyle = '#071a26';
+      lCtx.fillRect(0, groundY, lw, lh - groundY);
+      lCtx.strokeStyle = '#22d3ee';
+      lCtx.lineWidth = 2;
+      lCtx.beginPath(); lCtx.moveTo(0, groundY); lCtx.lineTo(lw, groundY); lCtx.stroke();
+
+      // Blinking LED Chaser Strip along the ground rail
+      const ledColors = ['#22d3ee', '#34d399', '#fbbf24', '#e879f9', '#fb7185'];
+      const ledSpacing = 34;
+      const ledCount = Math.floor(lw / ledSpacing);
+      const activeLed = Math.floor((Math.sin(t * 1.4) * 0.5 + 0.5) * ledCount);
+      for (let i = 0; i < ledCount; i++) {
+        const lx = 18 + i * ledSpacing;
+        const ly = groundY + 13;
+        const dist = Math.abs(i - activeLed);
+        const lit = dist <= 1 || ((i + Math.floor(t * 3)) % 5 === 0);
+        const col = ledColors[i % ledColors.length];
+        lCtx.beginPath();
+        lCtx.arc(lx, ly, lit ? 4 : 2.5, 0, Math.PI * 2);
+        lCtx.fillStyle = lit ? col : 'rgba(148, 163, 184, 0.22)';
+        if (lit) {
+          lCtx.shadowBlur = 12;
+          lCtx.shadowColor = col;
+        }
+        lCtx.fill();
+        lCtx.shadowBlur = 0;
+      }
+
+      /* --- A. SOLDERING STATION (Left Side) --- */
+      const pcbX = 18;
+      const pcbW = Math.min(165, lw * 0.26);
+      const pcbY = groundY - 14;
+      // Mini green PCB board
+      lCtx.fillStyle = '#064e3b';
+      lCtx.strokeStyle = '#34d399';
+      lCtx.lineWidth = 1.5;
+      lCtx.fillRect(pcbX, pcbY, pcbW, 14);
+      lCtx.strokeRect(pcbX, pcbY, pcbW, 14);
+
+      const pads = 4;
+      const padStep = pcbW / (pads + 1);
+      // Cycle soldering iron across pads
+      const cycle = (t * 0.7) % pads;
+      const curPad = Math.floor(cycle);
+      const frac = cycle - curPad; // 0..1
+      const targetPadX = pcbX + padStep * (curPad + 1);
+      // Iron descends during 0.2..0.7
+      let dip = 0;
+      if (frac > 0.15 && frac < 0.72) {
+        dip = Math.sin(((frac - 0.15) / 0.57) * Math.PI);
+      }
+      const tipX = targetPadX;
+      const tipY = pcbY - (1 - dip) * 42;
+
+      // Draw solder pads & molten domes
+      for (let p = 0; p < pads; p++) {
+        const px = pcbX + padStep * (p + 1);
+        lCtx.fillStyle = '#fbbf24';
+        lCtx.beginPath(); lCtx.ellipse(px, pcbY, 6, 3, 0, 0, Math.PI * 2); lCtx.fill();
+        if (p < curPad || (p === curPad && dip > 0.75)) {
+          lCtx.fillStyle = '#e2e8f0';
+          lCtx.beginPath(); lCtx.arc(px, pcbY - 1, 4, Math.PI, 0); lCtx.fill();
+        }
+      }
+
+      // Draw Soldering Iron angled from top-left
+      lCtx.save();
+      lCtx.translate(tipX, tipY);
+      lCtx.rotate(-0.62);
+      // Hot glowing tip
+      lCtx.fillStyle = dip > 0.85 ? '#fde047' : '#cbd5e1';
+      lCtx.beginPath();
+      lCtx.moveTo(0, 0); lCtx.lineTo(-5, -16); lCtx.lineTo(5, -16); lCtx.closePath();
+      lCtx.fill();
+      // Metallic barrel
+      lCtx.fillStyle = '#64748b';
+      lCtx.fillRect(-4, -44, 8, 28);
+      // Blue-cyan handle
+      lCtx.fillStyle = '#0284c7';
+      lCtx.fillRect(-7, -84, 14, 40);
+      lCtx.fillStyle = '#fbbf24';
+      lCtx.fillRect(-7, -50, 14, 5);
+      lCtx.restore();
+
+      // Solder spark & smoke when iron touches pad
+      if (dip > 0.92) {
+        lCtx.fillStyle = '#fef08a';
+        lCtx.shadowBlur = 18;
+        lCtx.shadowColor = '#f59e0b';
+        lCtx.beginPath(); lCtx.arc(tipX, pcbY - 2, 6, 0, Math.PI * 2); lCtx.fill();
+        lCtx.shadowBlur = 0;
+
+        if (Math.random() < 0.55) {
+          labState.labSparks.push({
+            x: tipX, y: pcbY - 3,
+            vx: (Math.random() - 0.5) * 4.2,
+            vy: -1.6 - Math.random() * 2.8,
+            life: 1
+          });
+        }
+        if (Math.random() < 0.35) {
+          labState.labSmoke.push({
+            x: tipX + (Math.random() - 0.5) * 6,
+            y: pcbY - 6,
+            vy: -0.7 - Math.random() * 0.5,
+            r: 3 + Math.random() * 3,
+            life: 0.65
+          });
+        }
+      }
+
+      // Station label
+      lCtx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+      lCtx.font = '600 10px "JetBrains Mono", monospace';
+      lCtx.fillText('SOLDER_BENCH', pcbX + 6, 20);
+
+      /* --- B. WALKING MINI ROBOT + AUTONOMOUS ULTRASONIC CAR --- */
+      const trackMin = pcbX + pcbW + 34;
+      const hasRadar = lw > 560;
+      const trackMax = hasRadar ? lw - 155 : lw - 24;
+
+      if (trackMax > trackMin + 90) {
+        const rob = labState.robot;
+        const car = labState.car;
+
+        // Keep initialized within track
+        if (rob.x < trackMin) rob.x = trackMin + 10;
+        if (rob.x > trackMax - 30) rob.x = trackMax - 35;
+        if (car.x < trackMin + 40) car.x = trackMax - 40;
+        if (car.x > trackMax - 30) car.x = trackMax - 40;
+
+        // Move Walking Robot
+        rob.x += rob.dir * 0.85;
+        if (rob.x < trackMin + 16) rob.dir = 1;
+        if (rob.x > trackMax - 95) rob.dir = -1;
+        if (rob.wave > 0) rob.wave--;
+
+        // Move Autonomous Ultrasonic Car
+        const distBetween = car.x - rob.x;
+        // Ultrasonic sensor detects robot ahead and reverses cleanly!
+        if (Math.abs(distBetween) < 92) {
+          car.alert = 18;
+          car.dir = distBetween >= 0 ? 1 : -1;
+        }
+        car.x += car.dir * 1.45;
+        car.wheelRot += car.dir * 0.16;
+        if (car.x > trackMax - 38) car.dir = -1;
+        if (car.x < trackMin + 38) car.dir = 1;
+        if (car.alert > 0) car.alert--;
+
+        /* Draw Walking Robot */
+        const rx = rob.x;
+        const bob = Math.abs(Math.sin(t * 4.5)) * 3;
+        const ry = groundY - bob;
+        const legSwing = Math.sin(t * 4.5) * 7;
+
+        lCtx.save();
+        lCtx.translate(rx, ry);
+        // Legs
+        lCtx.strokeStyle = '#94a3b8';
+        lCtx.lineWidth = 4;
+        lCtx.lineCap = 'round';
+        lCtx.beginPath(); lCtx.moveTo(-6, -16); lCtx.lineTo(-6 + legSwing, -2); lCtx.stroke();
+        lCtx.beginPath(); lCtx.moveTo(6, -16); lCtx.lineTo(6 - legSwing, -2); lCtx.stroke();
+        // Feet
+        lCtx.fillStyle = '#22d3ee';
+        lCtx.fillRect(-10 + legSwing, -4, 9, 4);
+        lCtx.fillRect(2 - legSwing, -4, 9, 4);
+
+        // Torso
+        lCtx.fillStyle = '#0f172a';
+        lCtx.strokeStyle = '#22d3ee';
+        lCtx.lineWidth = 1.8;
+        lCtx.beginPath(); lCtx.roundRect(-14, -44, 28, 28, 6); lCtx.fill(); lCtx.stroke();
+        // Blinking chest core LED
+        lCtx.fillStyle = Math.sin(t * 6) > 0 ? '#34d399' : '#e879f9';
+        lCtx.shadowBlur = 10; lCtx.shadowColor = lCtx.fillStyle;
+        lCtx.beginPath(); lCtx.arc(0, -30, 4, 0, Math.PI * 2); lCtx.fill();
+        lCtx.shadowBlur = 0;
+
+        // Swinging / Waving Arms
+        const armAng = rob.wave > 0 ? -Math.sin(t * 14) * 14 - 16 : legSwing * 0.7;
+        lCtx.strokeStyle = '#cbd5e1';
+        lCtx.lineWidth = 3.5;
+        lCtx.beginPath(); lCtx.moveTo(-14, -38); lCtx.lineTo(-22, -26 - legSwing * 0.5); lCtx.stroke();
+        lCtx.beginPath(); lCtx.moveTo(14, -38); lCtx.lineTo(23, -26 + armAng); lCtx.stroke();
+
+        // Head + OLED Visor
+        lCtx.fillStyle = '#1e293b';
+        lCtx.strokeStyle = '#e879f9';
+        lCtx.lineWidth = 1.8;
+        lCtx.beginPath(); lCtx.roundRect(-16, -68, 32, 22, 6); lCtx.fill(); lCtx.stroke();
+        lCtx.fillStyle = '#020617';
+        lCtx.fillRect(-12, -64, 24, 13);
+
+        // Blinking OLED Eyes
+        const eyeH = (Math.sin(t * 2.2) > 0.94) ? 1.5 : 6;
+        const eyeOff = rob.dir * 2;
+        lCtx.fillStyle = '#22d3ee';
+        lCtx.shadowBlur = 8; lCtx.shadowColor = '#22d3ee';
+        lCtx.fillRect(-8 + eyeOff, -60, 5, eyeH);
+        lCtx.fillRect(3 + eyeOff, -60, 5, eyeH);
+        lCtx.shadowBlur = 0;
+
+        // Antenna + RF wave
+        lCtx.strokeStyle = '#fbbf24';
+        lCtx.lineWidth = 2;
+        lCtx.beginPath(); lCtx.moveTo(0, -68); lCtx.lineTo(0, -79); lCtx.stroke();
+        lCtx.fillStyle = '#fbbf24';
+        lCtx.beginPath(); lCtx.arc(0, -81, 3, 0, Math.PI * 2); lCtx.fill();
+        const waveR = ((t * 18) % 16) + 4;
+        lCtx.strokeStyle = `rgba(34, 211, 238, ${1 - waveR / 20})`;
+        lCtx.lineWidth = 1.2;
+        lCtx.beginPath(); lCtx.arc(0, -81, waveR, Math.PI * 1.15, Math.PI * 1.85); lCtx.stroke();
+        lCtx.restore();
+
+        /* Draw Autonomous Ultrasonic Robot Car (Auto Gari) */
+        const cx = car.x;
+        const cy = groundY - 11;
+        lCtx.save();
+        lCtx.translate(cx, cy);
+        lCtx.scale(car.dir, 1);
+
+        // Sonar Waves emitting from front HC-SR04
+        for (let w = 0; w < 3; w++) {
+          const sr = ((t * 42 + w * 18) % 52) + 8;
+          const alpha = 1 - sr / 60;
+          lCtx.strokeStyle = car.alert > 0
+            ? `rgba(251, 113, 133, ${alpha})`
+            : `rgba(52, 211, 153, ${alpha})`;
+          lCtx.lineWidth = 1.6;
+          lCtx.beginPath();
+          lCtx.arc(34, -15, sr, -0.5, 0.5);
+          lCtx.stroke();
+        }
+
+        // Chassis body (Arduino Blue + Dark Tech Shell)
+        lCtx.fillStyle = '#0369a1';
+        lCtx.strokeStyle = '#38bdf8';
+        lCtx.lineWidth = 1.6;
+        lCtx.beginPath(); lCtx.roundRect(-34, -18, 68, 15, 4); lCtx.fill(); lCtx.stroke();
+
+        // Upper deck (Arduino UNO + L298N module)
+        lCtx.fillStyle = '#0f172a';
+        lCtx.fillRect(-24, -27, 42, 9);
+        // Red L298N heatsink
+        lCtx.fillStyle = '#ef4444';
+        lCtx.fillRect(-18, -32, 12, 5);
+        // HC-SR04 Ultrasonic Eyes on front
+        lCtx.fillStyle = '#cbd5e1';
+        lCtx.fillRect(24, -27, 8, 10);
+        lCtx.fillStyle = '#22d3ee';
+        lCtx.fillRect(30, -25, 3, 6);
+
+        // Headlight & Alert LED
+        lCtx.fillStyle = car.alert > 0 ? '#fb7185' : '#fde047';
+        lCtx.shadowBlur = 12; lCtx.shadowColor = lCtx.fillStyle;
+        lCtx.beginPath(); lCtx.arc(32, -10, 3.5, 0, Math.PI * 2); lCtx.fill();
+        lCtx.shadowBlur = 0;
+
+        // Spinning Yellow Robotics Wheels
+        [-20, 20].forEach(wx => {
+          lCtx.save();
+          lCtx.translate(wx, 0);
+          lCtx.rotate(car.wheelRot * car.dir);
+          lCtx.fillStyle = '#1e293b';
+          lCtx.beginPath(); lCtx.arc(0, 0, 11, 0, Math.PI * 2); lCtx.fill();
+          lCtx.fillStyle = '#fbbf24';
+          lCtx.beginPath(); lCtx.arc(0, 0, 7, 0, Math.PI * 2); lCtx.fill();
+          lCtx.strokeStyle = '#0f172a';
+          lCtx.lineWidth = 2;
+          lCtx.beginPath(); lCtx.moveTo(-6, 0); lCtx.lineTo(6, 0); lCtx.moveTo(0, -6); lCtx.lineTo(0, 6); lCtx.stroke();
+          lCtx.restore();
+        });
+        lCtx.restore();
+      }
+
+      /* --- C. MINI ULTRASONIC RADAR (Far Right) --- */
+      if (hasRadar) {
+        const radX = lw - 76;
+        const radY = groundY - 12;
+        const radR = 56;
+
+        lCtx.save();
+        lCtx.translate(radX, radY);
+        // Radar arcs
+        lCtx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+        lCtx.lineWidth = 1;
+        [radR, radR * 0.66, radR * 0.33].forEach(r => {
+          lCtx.beginPath(); lCtx.arc(0, 0, r, Math.PI, 0); lCtx.stroke();
+        });
+        // Sweep beam
+        const sweepAng = Math.PI + (Math.sin(t * 1.6) * 0.5 + 0.5) * Math.PI;
+        lCtx.strokeStyle = '#34d399';
+        lCtx.lineWidth = 2.2;
+        lCtx.shadowBlur = 12; lCtx.shadowColor = '#34d399';
+        lCtx.beginPath();
+        lCtx.moveTo(0, 0);
+        lCtx.lineTo(Math.cos(sweepAng) * radR, Math.sin(sweepAng) * radR);
+        lCtx.stroke();
+        lCtx.shadowBlur = 0;
+
+        // Target blip
+        const bx = -24, by = -28;
+        const blipGlow = Math.abs(Math.atan2(by, bx) - (sweepAng - Math.PI * 2)) < 0.35 ? 1 : 0.4;
+        lCtx.fillStyle = `rgba(251, 113, 133, ${blipGlow})`;
+        lCtx.shadowBlur = 10; lCtx.shadowColor = '#fb7185';
+        lCtx.beginPath(); lCtx.arc(bx, by, 3.5, 0, Math.PI * 2); lCtx.fill();
+        lCtx.shadowBlur = 0;
+
+        lCtx.fillStyle = 'rgba(52, 211, 153, 0.85)';
+        lCtx.font = '600 10px "JetBrains Mono", monospace';
+        lCtx.fillText('RADAR_180°', -30, -radR - 8);
+        lCtx.restore();
+      }
+
+      /* --- D. STAGE INTERNAL SPARKS & SMOKE --- */
+      labState.labSmoke = labState.labSmoke.filter(m => m.life > 0.03);
+      for (const m of labState.labSmoke) {
+        m.y += m.vy;
+        m.x += Math.sin(t * 3 + m.y * 0.1) * 0.35;
+        m.r += 0.18;
+        m.life *= 0.965;
+        lCtx.fillStyle = `rgba(226, 232, 240, ${m.life * 0.4})`;
+        lCtx.beginPath(); lCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2); lCtx.fill();
+      }
+
+      labState.labSparks = labState.labSparks.filter(s => s.life > 0.04);
+      for (const s of labState.labSparks) {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.18;
+        s.life *= 0.9;
+        lCtx.fillStyle = `rgba(251, 191, 36, ${s.life})`;
+        lCtx.beginPath(); lCtx.arc(s.x, s.y, 2, 0, Math.PI * 2); lCtx.fill();
+      }
+
+      requestAnimationFrame(drawLabStage);
+    }
+    drawLabStage();
   </script>
 </body>
 </html>
